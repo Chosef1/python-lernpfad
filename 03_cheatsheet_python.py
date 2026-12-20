@@ -192,6 +192,25 @@ roh.to_csv("pruefstand.csv", index=False, sep=";", decimal=",")
 # !!! Ohne diese Parameter erkennt read_csv bei deutschen Dateien Unsinn (4 Spalten, Zahlen kaputt).
 df = pd.read_csv("pruefstand.csv", sep=";", decimal=",")
 
+# --- Datei mit Kopfzeilen (Metadaten VOR den Spaltennamen) ---
+# !!! "ParserError" heißt meistens: vor der Tabelle stehen Zeilen mit anderem Format.
+#     Erst die Rohdatei ansehen:  print(open("datei.csv", encoding="utf-8").read()[:500])
+# Dann entweder die ersten Zeilen überspringen (Anzahl abzählen, Leerzeilen zählen mit) ...
+#     df = pd.read_csv("datei.csv", sep=";", decimal=",", skiprows=5)
+# ... oder alle Zeilen ignorieren, die mit einem bestimmten Zeichen beginnen:
+#     df = pd.read_csv("datei.csv", sep=";", decimal=",", comment="#")
+
+# --- Spalten umbenennen, Fehlwerte säubern (Demo mit kleiner Tabelle) ---
+demo = pd.DataFrame({"Zeit [s]": [0.0, 0.1, 0.2], "Druck [bar]": [1.0, -999, 2.5]})
+demo.columns = ["zeit_s", "p_bar"]         # ALLE Namen auf einmal: Liste in der Reihenfolge der Spalten
+# demo = demo.rename(columns={"alt": "neu"})   # einzelne Spalten; liefert NEUE Tabelle -> zuweisen!
+demo = demo.replace(-999, np.nan)          # Fehlwertcode (Zahl, ohne Anführungszeichen) -> echte Lücke
+# gezielt nur EINE Spalte (Maske als Zeilenauswahl, wie bei .loc[[50, 51], ...] oben):
+# demo.loc[demo["p_bar"] == -999, "p_bar"] = np.nan
+print(demo)
+# Faustregel für jede Auswertung: Einlesen -> Bereinigen -> Berechnen
+# Tipp: Fehlwertcodes (-999, 9999, ...) fallen im describe() beim min oder max auf.
+
 # --- Erster Check bei JEDER neuen Datei ---
 print(df.head())                  # erste 5 Zeilen   (tail() = letzte 5, head(10) = 10 Zeilen)
 print(df.shape)                   # (Zeilen, Spalten) = (300, 4)
@@ -228,6 +247,13 @@ print(f"80 °C erstmals erreicht bei {t_80:.0f} s")
 # --- Dauer über einem Grenzwert: Anzahl Messpunkte x Abtastintervall ---
 dauer_80 = (df["oel_C"] > 80).sum() * dt
 print(f"Dauer über 80 °C: {dauer_80:.0f} s")
+# Gleichwertig mit der gefilterten Tabelle: len(df[df["oel_C"] > 80]) * dt
+# !!! NICHT df["zeit_s"][...].sum() * dt  -> das addiert die ZEITSTEMPEL selbst statt sie zu zählen.
+
+# --- Strecke aus Geschwindigkeit: Summe von (v in m/s x dt), nur über eine Teilmenge der Zeilen ---
+teil = df[df["n_1min"] > 4000]                  # gefilterte Tabelle: nur Zeilen mit hoher Drehzahl
+v_ms_demo = teil["n_1min"] / 60                 # (nur ein Zahlenbeispiel, hier kein echter Weg)
+print(f"Summe über Teilmenge: {(v_ms_demo * dt).sum():.1f}")   # Einheit im Text MUSS zum Ergebnis passen!
 # !!! Rauschen: Der ERSTE Treffer kann durch einen einzelnen Ausreißer zu früh sein
 #     (deshalb nimmt man in der Praxis gleitende Mittelwerte oder Mindestdauern).
 
@@ -293,7 +319,7 @@ print("=" * 44)
 
 
 # =====================================================================
-#  TOP-10-FALLEN ZUM NACHSCHLAGEN
+#  FALLEN ZUM NACHSCHLAGEN
 # =====================================================================
 #  1. Notebook: alte Variablen bleiben im Speicher -> vor "fertig" Sitzung neu starten, alles ausführen.
 #  2. Nur die LETZTE Zeile einer Colab-Zelle wird automatisch angezeigt -> print() benutzen.
@@ -305,3 +331,7 @@ print("=" * 44)
 #  8. Mehrere Bedingungen: (a) & (b), nicht "and"; jede in Klammern.
 #  9. print zeigt nur an, return gibt zurück. Rechnende Funktionen -> return.
 # 10. Deutsche CSV: sep=";" und decimal="," angeben. Danach immer df.head(), df.shape und df.dtypes prüfen.
+# 11. Dauer = ANZAHL Messpunkte x dt (len(...) oder Maske.sum()), nicht die Summe der Zeit-Spalte.
+# 12. Einheit im Ausgabetext muss zum Ergebnis passen (m vs. km). Läuft fehlerfrei, ist aber falsch!
+# 13. Grenzwerte als Variable anlegen (grenze = 300), damit Rechnung, Plot und Bericht dieselbe Zahl nutzen.
+# 14. replace(...) und rename(...) liefern eine NEUE Tabelle -> wieder zuweisen.

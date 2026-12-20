@@ -10,9 +10,13 @@ Ich lerne Python anhand von Beispielen aus dem Versuchsalltag: Messdaten, Sensor
 | `01_grundlagen_aufgaben.ipynb` | Aufgaben 1–8: Datentypen, Listen, Schleifen, if/elif, Funktionen, NumPy, matplotlib, pandas |
 | `02_abschlussprojekt_testfahrt.ipynb` | Abschlussprojekt Phase 1: Auswertung einer simulierten Testfahrt (CSV einlesen, Datenqualität prüfen, Kennwerte, Grenzwerte, Plot) |
 | `03_cheatsheet_python.py` | Kommentiertes Nachschlagewerk: kompletter Prüfstandslauf von der Rohdatei bis zum Messbericht |
-| `testfahrt.png` | Ergebnis-Plot des Abschlussprojekts |
+| `04_bremsversuch.ipynb` | Auswertung eines Bremsversuchs mit unsauberer Rohdatei (Kopfzeilen, Fehlwertcode, Lücken), inkl. Bremsungen automatisch zählen und Bremsweg je Bremsung |
+| `bremsversuch.csv` | Simulierte Rohdaten zum Bremsversuch (10 Hz) |
+| `testfahrt.png`, `bremsversuch.png` | Ergebnis-Plots |
 
 ![Messschrieb Testfahrt](testfahrt.png)
+
+![Messschrieb Bremsversuch](bremsversuch.png)
 
 ## Lernplan
 
